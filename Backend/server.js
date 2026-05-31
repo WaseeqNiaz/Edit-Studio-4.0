@@ -1,4 +1,5 @@
 import 'dotenv/config'
+
 import express from "express"
 import dbConnection from "./dbConnection.js"
 import userRoute from "./routes/userRoute.js"
