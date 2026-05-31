@@ -6,7 +6,7 @@ const attachmentSchema = new mongoose.Schema(
     mediaType: { type: String, enum: ["image", "video"], required: true },
     thumbnailUrl: { type: String, trim: true, default: "" },
   },
-  { _id: false }
+  { _id: false } 
 );
 
 const chatMessageSchema = new mongoose.Schema(
