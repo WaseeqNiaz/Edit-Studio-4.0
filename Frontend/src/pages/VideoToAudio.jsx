@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-    ArrowLeft, Video, Music, Download, Play, Pause, 
+import {
+    ArrowLeft, Video, Music, Download, Play, Pause,
     RefreshCw, FileVideo, ShieldCheck, Zap, Trash2, Plus, X, Layers
 } from 'lucide-react';
 
@@ -10,7 +10,7 @@ const VideoToAudio = () => {
     const fileInputRef = useRef(null);
     const [videoFile, setVideoFile] = useState(null);
     const [isProcessing, setIsProcessing] = useState(false);
-    const [tracks, setTracks] = useState([]); 
+    const [tracks, setTracks] = useState([]);
     const audioRefs = useRef({});
 
     // --- Core Logic (Unchanged for stability) ---
@@ -35,7 +35,7 @@ const VideoToAudio = () => {
             const renderedBuffer = await offlineContext.startRendering();
             const wavBlob = bufferToWave(renderedBuffer, renderedBuffer.length);
             const url = URL.createObjectURL(wavBlob);
-            
+
             setTracks(prev => [{
                 id: Date.now(),
                 url: url,
@@ -45,6 +45,7 @@ const VideoToAudio = () => {
                 duration: renderedBuffer.duration
             }, ...prev]);
         } catch (error) {
+            console.log('There was Some error', error)
             alert("Extraction failed.");
         } finally {
             setIsProcessing(false);
@@ -71,14 +72,14 @@ const VideoToAudio = () => {
         setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan);
         setUint32(abuffer.sampleRate); setUint32(abuffer.sampleRate * 2 * numOfChan);
         setUint16(numOfChan * 2); setUint16(16); setUint32(0x61746164); setUint32(length - pos - 4);
-        for(let i = 0; i < len; i++) {
-            for(let channel = 0; channel < numOfChan; channel++) {
+        for (let i = 0; i < len; i++) {
+            for (let channel = 0; channel < numOfChan; channel++) {
                 let s = Math.max(-1, Math.min(1, abuffer.getChannelData(channel)[i]));
                 view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
                 pos += 2;
             }
         }
-        return new Blob([buffer], {type: "audio/wav"});
+        return new Blob([buffer], { type: "audio/wav" });
     }
 
     return (
@@ -111,8 +112,8 @@ const VideoToAudio = () => {
 
                     <div className="max-w-2xl mx-auto">
                         {!videoFile ? (
-                            <div 
-                                onClick={() => fileInputRef.current.click()} 
+                            <div
+                                onClick={() => fileInputRef.current.click()}
                                 className="relative group cursor-pointer aspect-video md:aspect-[21/9] bg-[#0D0D0F] border border-white/5 rounded-[2rem] flex flex-col items-center justify-center transition-all hover:border-blue-500/50 hover:bg-blue-500/[0.01] overflow-hidden"
                             >
                                 <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -135,7 +136,7 @@ const VideoToAudio = () => {
                                 </div>
                                 <div className="flex gap-2 w-full md:w-auto px-2 md:px-0">
                                     <button onClick={() => setVideoFile(null)} className="p-4 text-slate-500 hover:text-white transition-colors"><X size={18} /></button>
-                                    <button 
+                                    <button
                                         onClick={processVideo}
                                         disabled={isProcessing}
                                         className="flex-1 md:flex-none px-8 py-4 bg-white text-black hover:bg-blue-500 hover:text-white rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3"
@@ -166,22 +167,21 @@ const VideoToAudio = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {tracks.map((track) => (
                                 <div key={track.id} className="bg-[#0D0D0F] border border-white/5 rounded-3xl p-5 transition-all hover:bg-[#121214] group">
-                                    <audio 
-                                        ref={el => audioRefs.current[track.id] = el} 
-                                        src={track.url} 
+                                    <audio
+                                        ref={el => audioRefs.current[track.id] = el}
+                                        src={track.url}
                                         onTimeUpdate={(e) => {
                                             const audio = e.target;
-                                            setTracks(prev => prev.map(t => t.id === track.id ? {...t, currentTime: audio.currentTime} : t));
-                                        }} 
-                                        onEnded={() => setTracks(prev => prev.map(t => t.id === track.id ? {...t, isPlaying: false} : t))} 
+                                            setTracks(prev => prev.map(t => t.id === track.id ? { ...t, currentTime: audio.currentTime } : t));
+                                        }}
+                                        onEnded={() => setTracks(prev => prev.map(t => t.id === track.id ? { ...t, isPlaying: false } : t))}
                                     />
-                                    
+
                                     <div className="flex items-center gap-4 mb-4">
-                                        <button 
-                                            onClick={() => togglePlay(track.id)} 
-                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
-                                                track.isPlaying ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white/5 text-white hover:bg-white/10'
-                                            }`}
+                                        <button
+                                            onClick={() => togglePlay(track.id)}
+                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${track.isPlaying ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white/5 text-white hover:bg-white/10'
+                                                }`}
                                         >
                                             {track.isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-0.5" />}
                                         </button>
@@ -202,7 +202,7 @@ const VideoToAudio = () => {
 
                                     {/* Seek Bar */}
                                     <div className="relative pt-2">
-                                        <input 
+                                        <input
                                             type="range" min="0" max={track.duration || 0} step="0.01" value={track.currentTime}
                                             onChange={(e) => { audioRefs.current[track.id].currentTime = e.target.value; }}
                                             className="w-full h-1 bg-white/5 rounded-full appearance-none cursor-pointer accent-blue-500"
